@@ -1,0 +1,3 @@
+# Este directorio almacena el modelo XGBoost entrenado.
+# Los archivos .json son generados automáticamente por POST /api/train
+# y NO deben commitearse a Git.

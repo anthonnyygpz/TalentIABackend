@@ -1,0 +1,14 @@
+[project]
+name = "flask-attrition-api"
+version = "3.0.0"
+description = "API de predicción de abandono laboral con XGBoost y Flask"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "flask>=3.0",
+    "flask-caching>=2.3",
+    "python-dotenv>=1.0",
+    "supabase>=2.0",
+    "xgboost>=2.0",
+    "pandas>=2.0",
+]
