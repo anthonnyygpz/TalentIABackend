@@ -18,20 +18,19 @@ bp = Blueprint("predict", __name__)
 def predict_attrition():
     """
     Predice la probabilidad de abandono de empleados enviados en el body.
-
-    Body:
-        { "empleados": [ { ...datos... } ] }
     """
     if not model_store.exists():
-        return jsonify({
-            "error": "No hay modelo entrenado. Llama primero a POST /api/train"
-        }), 409
+        return jsonify(
+            {"error": "No hay modelo entrenado. Llama primero a POST /api/train"}
+        ), 409
 
     body = request.get_json(silent=True)
     if not body or "empleados" not in body:
-        return jsonify({
-            "error": "El body debe contener la clave 'empleados' con una lista de empleados"
-        }), 400
+        return jsonify(
+            {
+                "error": "El body debe contener la clave 'empleados' con una lista de empleados"
+            }
+        ), 400
 
     employees = body["empleados"]
     if not isinstance(employees, list) or len(employees) == 0:
