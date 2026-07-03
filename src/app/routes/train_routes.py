@@ -7,7 +7,8 @@ Solo maneja HTTP: parsea request, llama al servicio, devuelve respuesta.
 Toda la lógica de negocio vive en services/training_service.py.
 """
 
-from flask import Blueprint, jsonify, request
+from core.api_response import api_response
+from flask import Blueprint, request
 
 from repositories.employee_repository import EmployeeRepository
 from services.training_service import train, TrainingError
@@ -21,13 +22,13 @@ def train_model():
     Descarga todos los empleados de Supabase, entrena XGBoost y persiste el modelo.
     """
     if "file" not in request.files:
-        return jsonify({"error": "No se encontro el archivo"}), 400
+        return api_response(success=False, error="No se encontro el archivo", code=400)
 
     file = request.files["file"]
     filename = file.filename
 
     if not file or not filename:
-        return jsonify({"error": "El archivo no tiene nombre"}), 400
+        return api_response(error="El archivo no tiene nombre", code=400)
 
     assert file.filename is not None
 
@@ -39,15 +40,15 @@ def train_model():
             content = file.read().decode("utf-8")
             records = repo.fetch_all(content)
         else:
-            return jsonify({"error": "El archivo debe ser un CSV"}), 400
+            return api_response(error="El archivo debe ser un CSV", code=400)
 
         if not records:
-            return jsonify({"error": "No se encontraron datos en Supabase"}), 404
+            return api_response(error="No se encontraron datos en Supabase", code=404)
 
         result = train(records)
-        return jsonify(result.to_dict()), 200
+        return api_response(data=result.to_dict(), code=200)
 
     except TrainingError as exc:
-        return jsonify({"error": str(exc)}), 422
+        return api_response(error=str(exc), code=422)
     except Exception as exc:
-        return jsonify({"error": f"Error inesperado: {exc}"}), 500
+        return api_response(error=f"Error inesperado: {exc}", code=500)
