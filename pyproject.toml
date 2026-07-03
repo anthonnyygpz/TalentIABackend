@@ -1,5 +1,5 @@
 [project]
-name = "flask-attrition-api"
+name = "talent-ia-backend"
 version = "3.0.0"
 description = "API de predicción de abandono laboral con XGBoost y Flask"
 readme = "README.md"
@@ -11,4 +11,14 @@ dependencies = [
     "supabase>=2.0",
     "xgboost>=2.0",
     "pandas>=2.0",
+    "gunicorn>=26.0.0",
+    "flask-cors>=6.0.5",
+    "requests>=2.34.2",
+    "charset-normalizer>=3.4.7",
+    "urllib3>=2.7.0",
+    "wrapt>=2.2.2",
 ]
+[tool.uv]
+package = true
+[project.scripts]
+serve = "runner:start"

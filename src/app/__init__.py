@@ -14,6 +14,7 @@ from app.routes.train_routes import bp as train_bp
 from app.routes.predict_routes import bp as predict_bp
 from app.routes.upload_routes import bp as upload_bp
 from app.routes.model_routes import bp as model_bp
+from app.routes.template import bp as template_bp
 
 
 def create_app() -> Flask:
@@ -43,6 +44,7 @@ def create_app() -> Flask:
     flask_app.register_blueprint(predict_bp, url_prefix="/api")
     flask_app.register_blueprint(upload_bp, url_prefix="/api")
     flask_app.register_blueprint(model_bp, url_prefix="/api")
+    flask_app.register_blueprint(template_bp, url_prefix="/api")
 
     # ── Health check ──────────────────────────────────────────────────────────
     @flask_app.get("/")
@@ -56,6 +58,7 @@ def create_app() -> Flask:
                 "POST /api/data/upload": "Carga datos: guarda en Supabase (entrenamiento) o predice",
                 "POST /api/predict": "Predice abandono para empleados dados en el body",
                 "GET  /api/model/status": "Estado e información del modelo entrenado",
+                "GET  /api/template": "Descarga un template de los datos que se ocuapan para entrenar o predecir el modelo.",
                 "DELETE /api/model/reset": "Elimina el modelo para reentrenar desde cero",
             },
         }, 200

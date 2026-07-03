@@ -12,7 +12,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
-# ── Supabase ─────────────────────────────────────────────────────────────────
+# ── Envorinment ─────────────────────────────────────────────────────────────────
 SUPABASE_URL: str = os.getenv("SUPABASE_URL", "")
 SUPABASE_KEY: str = os.getenv("SUPABASE_KEY", "")
 
@@ -47,7 +47,7 @@ XGB_PARAMS: dict = {
     "seed": 42,
 }
 XGB_NUM_BOOST_ROUND: int = 100
-XGB_MIN_TRAIN_SAMPLES: int = 10
+XGB_MIN_TRAIN_SAMPLES: int = 1000
 
 # ── Features del modelo ───────────────────────────────────────────────────────
 FEATURE_COLUMNS: list[str] = [
@@ -89,3 +89,5 @@ ID_CANDIDATES: list[str] = ["id", "id_empleado", "employee_id"]
 # ── Umbrales de riesgo ────────────────────────────────────────────────────────
 RISK_LOW_THRESHOLD: float = 0.30
 RISK_HIGH_THRESHOLD: float = 0.60
+
+ALLOWED_EMPLOYEE_FILE_EXTENSIONS = {".csv", ".xlsx", ".xls"}
