@@ -1,6 +1,6 @@
 # Talent IA Backend - Flask XGBoost Attrition API
 
-API REST diseñada para predecir la probabilidad de abandono laboral de los empleados (attrition) dentro de una organización. Utiliza un modelo de Machine Learning basado en XGBoost que se entrena dinámicamente con datos de recursos humanos almacenados y gestionados a través de **Supabase**.
+API REST diseñada para predecir la probabilidad de abandono laboral de los empleados (attrition) dentro de una organización. Utiliza un modelo de Machine Learning basado en XGBoost que se entrena dinámicamente con datos de recursos humanos proporcionados a través de archivos CSV.
 
 ## 🚀 ¿Qué hace este proyecto?
 
@@ -14,14 +14,14 @@ Este sistema actúa como el cerebro analítico para la retención de talento. Pe
 - **Python 3.12+**
 - **Flask**: Framework web ligero para la API REST.
 - **XGBoost & Pandas**: Algoritmo principal para el entrenamiento e inferencia del modelo predictivo y manipulación de datos.
-- **Supabase**: Base de datos en la nube (PostgreSQL) para persistencia e historial de empleados.
+
 - **uv**: Gestor de dependencias y paquetes ultrarrápido para Python.
 
 ## 📦 Requisitos Previos
 
 1. [Python 3.12](https://www.python.org/downloads/) o superior instalado en tu sistema.
 2. [uv](https://github.com/astral-sh/uv) instalado (opcional pero recomendado: `curl -LsSf https://astral.sh/uv/install.sh | sh`).
-3. Una cuenta y proyecto en [Supabase](https://supabase.com/) con tu tabla de empleados.
+
 
 ## ⚙️ Instalación
 
@@ -52,8 +52,6 @@ El proyecto recomienda el uso de `uv` para una gestión rápida y segura de depe
    ```
    Edita el archivo `.env` asegurándote de colocar tus variables:
    ```env
-   SUPABASE_URL=tu_url_de_supabase
-   SUPABASE_KEY=tu_api_key_de_supabase
    FLASK_DEBUG=true
    ```
 
@@ -81,8 +79,8 @@ python src/main.py serve
 
 | Método | Ruta | Descripción |
 |---|---|---|
-| `POST` | `/api/train` | Entrena el modelo XGBoost con los datos actuales de Supabase y lo guarda localmente. |
-| `POST` | `/api/data/upload` | Carga de datos inteligente. Guarda registros con `attrition` en DB o predice si falta este campo. |
+| `POST` | `/api/train` | Entrena el modelo XGBoost con los datos de un archivo CSV y lo guarda localmente. |
+| `POST` | `/api/data/upload` | Carga de datos inteligente. Omite registros con `attrition` y predice si falta este campo. |
 | `POST` | `/api/predict` | Recibe datos de empleados en el JSON del body y devuelve la probabilidad de que abandonen la empresa. |
 | `GET` | `/api/model/status` | Devuelve información sobre el estado y las métricas (precisión, features) del modelo entrenado. |
 | `DELETE` | `/api/model/reset` | Elimina el modelo actual guardado para forzar un reentrenamiento desde cero en la siguiente llamada a `/api/train`. |
@@ -98,6 +96,6 @@ El código está estructurado bajo principios de Clean Architecture para asegura
 
 - **`src/app/routes/`**: Controladores que manejan peticiones HTTP (Capa de Presentación).
 - **`src/services/`**: Lógica central de negocio (entrenamiento, carga, predicciones).
-- **`src/repositories/`**: Abstracción y acceso exclusivo a Supabase (Capa de Datos).
+- **`src/repositories/`**: Abstracción para el procesamiento de los datos CSV (Capa de Datos).
 - **`src/config/`**: Gestión centralizada de variables de entorno y constantes estáticas.
 - **`models/`**: Directorio donde se guarda dinámicamente el modelo `xgb_model.json` tras el entrenamiento (no subido al repositorio).

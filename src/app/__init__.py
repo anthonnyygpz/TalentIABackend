@@ -54,8 +54,8 @@ def create_app() -> Flask:
             "version": "3.0.0",
             "status": "ok",
             "endpoints": {
-                "POST /api/train": "Entrena el modelo con datos de Supabase",
-                "POST /api/data/upload": "Carga datos: guarda en Supabase (entrenamiento) o predice",
+                "POST /api/train": "Entrena el modelo con datos del CSV",
+                "POST /api/data/upload": "Carga datos: omite los de entrenamiento y predice el resto",
                 "POST /api/predict": "Predice abandono para empleados dados en el body",
                 "GET  /api/model/status": "Estado e información del modelo entrenado",
                 "GET  /api/template": "Descarga un template de los datos que se ocuapan para entrenar o predecir el modelo.",

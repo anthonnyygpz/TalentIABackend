@@ -3,7 +3,7 @@ app/routes/upload_routes.py
 ============================
 POST /api/data/upload
 
-Carga inteligente de datos: guarda en Supabase si tienen 'attrition',
+Carga inteligente de datos: omite los que tienen 'attrition' (guardado deshabilitado),
 predice si no tienen 'attrition', o ambos si la lista es mixta.
 """
 

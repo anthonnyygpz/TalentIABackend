@@ -12,18 +12,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
-# ── Envorinment ─────────────────────────────────────────────────────────────────
-SUPABASE_URL: str = os.getenv("SUPABASE_URL", "")
-SUPABASE_KEY: str = os.getenv("SUPABASE_KEY", "")
-
-if not SUPABASE_URL or not SUPABASE_KEY:
-    raise EnvironmentError(
-        "Faltan variables de entorno SUPABASE_URL y/o SUPABASE_KEY. "
-        "Revisa tu archivo .env"
-    )
-
-# ── Tabla de Supabase ─────────────────────────────────────────────────────────
-EMPLOYEES_TABLE: str = "empleados_limpios"
+# ── Environment ─────────────────────────────────────────────────────────────────
 
 # ── Rutas del modelo ──────────────────────────────────────────────────────────
 _BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

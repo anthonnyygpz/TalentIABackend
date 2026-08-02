@@ -94,19 +94,10 @@ def process_upload(employees: list[dict], mode: str = "auto") -> UploadResult:
 
     # ── Guardar datos de entrenamiento ───────────────────────────────────────
     if to_save:
-        prepared = [_prepare_for_storage(r) for r in to_save]
-        saved, errors = repo.insert_many(prepared)
         training_result = {
             "registros_enviados": len(to_save),
-            "registros_guardados_en_supabase": saved,
-            "nota": (
-                "✅ Guardados correctamente. Llama a POST /api/train para reentrenar."
-                if not errors
-                else "⚠️ Algunos registros no se pudieron guardar."
-            ),
+            "nota": "Guardado deshabilitado. Se requiere archivo CSV completo para entrenamiento.",
         }
-        if errors:
-            training_result["errores"] = errors
 
     # ── Predecir registros sin etiqueta ──────────────────────────────────────
     if to_predict:

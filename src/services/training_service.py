@@ -2,7 +2,7 @@
 services/training_service.py
 =============================
 Lógica de negocio del entrenamiento XGBoost.
-No sabe nada de HTTP ni de Supabase — solo trabaja con DataFrames.
+No sabe nada de HTTP ni de bases de datos — solo trabaja con DataFrames.
 """
 
 import pandas as pd
@@ -51,7 +51,7 @@ def train(raw_records: list[dict]) -> TrainingResult:
     Entrena el modelo XGBoost con los registros proporcionados.
 
     Args:
-        raw_records: Lista de dicts con los datos de empleados (de Supabase).
+        raw_records: Lista de dicts con los datos de empleados (del CSV).
 
     Returns:
         TrainingResult con métricas del entrenamiento.

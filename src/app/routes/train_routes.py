@@ -19,7 +19,7 @@ bp = Blueprint("train", __name__)
 @bp.post("/train")
 def train_model():
     """
-    Descarga todos los empleados de Supabase, entrena XGBoost y persiste el modelo.
+    Descarga todos los empleados del CSV, entrena XGBoost y persiste el modelo.
     """
     if "file" not in request.files:
         return api_response(success=False, error="No se encontro el archivo", code=400)
@@ -43,7 +43,7 @@ def train_model():
             return api_response(error="El archivo debe ser un CSV", code=400)
 
         if not records:
-            return api_response(error="No se encontraron datos en Supabase", code=404)
+            return api_response(error="No se encontraron datos en el CSV", code=404)
 
         result = train(records)
         return api_response(data=result.to_dict(), code=200)
