@@ -1,135 +1,103 @@
-# Flask XGBoost Attrition API
+# Talent IA Backend - Flask XGBoost Attrition API
 
-API REST para predecir la probabilidad de abandono laboral de empleados, usando XGBoost entrenado con datos almacenados en Supabase.
+API REST diseñada para predecir la probabilidad de abandono laboral de los empleados (attrition) dentro de una organización. Utiliza un modelo de Machine Learning basado en XGBoost que se entrena dinámicamente con datos de recursos humanos almacenados y gestionados a través de **Supabase**.
 
----
+## 🚀 ¿Qué hace este proyecto?
 
-## Arquitectura
+Este sistema actúa como el cerebro analítico para la retención de talento. Permite:
+- **Entrenar modelos predictivos** utilizando el historial de empleados.
+- **Predecir el riesgo de fuga** de un empleado actual, devolviendo una probabilidad basada en factores como salario, satisfacción, años en la empresa, horas extras, etc.
+- **Carga inteligente de datos:** Un único endpoint para subir información. Si el registro tiene el dato de abandono (`attrition`), se guarda en la base de datos para futuro entrenamiento. Si no lo tiene, se devuelve una predicción del riesgo en tiempo real.
 
-```
-flask_prediction/
-├── models/                        # Modelo entrenado (generado en runtime, no en git)
-│   └── xgb_model.json
-│
-└── src/
-    ├── main.py                    # Punto de entrada
-    │
-    ├── config/
-    │   └── settings.py            # ★ Única fuente de configuración y constantes
-    │
-    ├── repositories/
-    │   └── employee_repository.py # ★ Único punto de acceso a Supabase
-    │
-    ├── services/
-    │   ├── model_store.py         # Persistencia del modelo (singleton)
-    │   ├── training_service.py    # Lógica de entrenamiento XGBoost
-    │   ├── prediction_service.py  # Lógica de inferencia XGBoost
-    │   └── upload_service.py      # Orquestador de carga inteligente
-    │
-    ├── app/
-    │   ├── __init__.py            # Application Factory
-    │   └── routes/
-    │       ├── train_routes.py    # POST /api/train
-    │       ├── upload_routes.py   # POST /api/data/upload
-    │       ├── predict_routes.py  # POST /api/predict
-    │       └── model_routes.py    # GET+DELETE /api/model
-    │
-    └── core/
-        └── extensions.py          # Extensiones Flask (cache)
-```
+## 🛠️ Tecnologías Principales
 
-### Capas y responsabilidades
+- **Python 3.12+**
+- **Flask**: Framework web ligero para la API REST.
+- **XGBoost & Pandas**: Algoritmo principal para el entrenamiento e inferencia del modelo predictivo y manipulación de datos.
+- **Supabase**: Base de datos en la nube (PostgreSQL) para persistencia e historial de empleados.
+- **uv**: Gestor de dependencias y paquetes ultrarrápido para Python.
 
-| Capa | Directorio | Responsabilidad |
-|---|---|---|
-| **Presentación** | `app/routes/` | Solo HTTP: parsear request y devolver respuesta |
-| **Negocio** | `services/` | Lógica de entrenamiento, predicción y carga |
-| **Datos** | `repositories/` | Acceso exclusivo a Supabase |
-| **Config** | `config/` | Variables de entorno y constantes del modelo |
+## 📦 Requisitos Previos
 
----
+1. [Python 3.12](https://www.python.org/downloads/) o superior instalado en tu sistema.
+2. [uv](https://github.com/astral-sh/uv) instalado (opcional pero recomendado: `curl -LsSf https://astral.sh/uv/install.sh | sh`).
+3. Una cuenta y proyecto en [Supabase](https://supabase.com/) con tu tabla de empleados.
 
-## Endpoints
+## ⚙️ Instalación
 
-| Método | Ruta | Descripción |
-|---|---|---|
-| `POST` | `/api/train` | Entrena XGBoost con datos de Supabase y guarda el modelo |
-| `POST` | `/api/data/upload` | Carga inteligente: guarda en Supabase o predice según si tiene `attrition` |
-| `POST` | `/api/predict` | Predice probabilidad de abandono para empleados enviados en el body |
-| `GET` | `/api/model/status` | Información del modelo entrenado (fecha, métricas, features) |
-| `DELETE` | `/api/model/reset` | Elimina el modelo del disco para reentrenar desde cero |
+El proyecto recomienda el uso de `uv` para una gestión rápida y segura de dependencias (aunque puedes usar `pip` estándar). Sigue estos pasos:
 
----
+1. **Clona el repositorio**
+   ```bash
+   git clone <url-del-repo>
+   cd TalentIABackend
+   ```
 
-## Flujo de uso
+2. **Crea el entorno virtual e instala dependencias**
+   ```bash
+   # Usando uv (Recomendado)
+   uv venv
+   uv pip install -r requirements.txt
+   
+   # O usando pip tradicional
+   python -m venv .venv
+   source .venv/bin/activate  # En Windows: .venv\Scripts\activate
+   pip install -r requirements.txt
+   ```
 
-```
-1. POST /api/train              → Entrena el modelo
-2. POST /api/data/upload        → Sube empleados nuevos (con o sin attrition)
-3. POST /api/predict            → Obtén predicciones
-```
+3. **Configura las variables de entorno**
+   Copia el archivo de ejemplo y agrega tus credenciales reales:
+   ```bash
+   cp .env.example .env
+   ```
+   Edita el archivo `.env` asegurándote de colocar tus variables:
+   ```env
+   SUPABASE_URL=tu_url_de_supabase
+   SUPABASE_KEY=tu_api_key_de_supabase
+   FLASK_DEBUG=true
+   ```
 
----
+## 🚀 Cómo Ejecutar
 
-## Instalación
-
+Activa tu entorno virtual (si no lo has hecho):
 ```bash
-# 1. Clonar y entrar al proyecto
-git clone <repo> && cd flask_prediction
-
-# 2. Crear entorno virtual
-python -m venv .venv
+# En Linux/macOS:
 source .venv/bin/activate
+# En Windows:
+.venv\Scripts\activate
+```
 
-# 3. Instalar dependencias
-pip install -e .
-
-# 4. Configurar variables de entorno
-cp .env.example .env
-# Editar .env con tus credenciales de Supabase
-
-# 5. Ejecutar
+Para iniciar el servidor en **modo desarrollo**:
+```bash
 python src/main.py
 ```
 
----
-
-## Ejemplo: POST /api/data/upload
-
-```json
-{
-  "modo": "auto",
-  "empleados": [
-    {
-      "id": "EMP_001",
-      "dailyrate": 800,
-      "jobsatisfaction": 1,
-      "monthlyincome": 2500,
-      "yearsatcompany": 2,
-      "overtime": 1,
-      "attrition": 1
-    },
-    {
-      "id": "EMP_002",
-      "dailyrate": 1200,
-      "jobsatisfaction": 4,
-      "monthlyincome": 5000,
-      "yearsatcompany": 8,
-      "overtime": 0
-    }
-  ]
-}
+Para iniciar el servidor en **modo producción** (usando Gunicorn):
+```bash
+python src/main.py serve
 ```
 
-- `EMP_001` tiene `attrition` → se guarda en Supabase para entrenamiento
-- `EMP_002` no tiene `attrition` → se predice con el modelo
+## 🔌 Endpoints Principales
 
----
-
-## Variables de entorno
-
-| Variable | Descripción | Requerida |
+| Método | Ruta | Descripción |
 |---|---|---|
-| `SUPABASE_URL` | URL del proyecto Supabase | ✅ |
-| `SUPABASE_KEY` | API Key de Supabase | ✅ |
-| `FLASK_DEBUG` | Modo debug (`true`/`false`) | No (default: `false`) |
+| `POST` | `/api/train` | Entrena el modelo XGBoost con los datos actuales de Supabase y lo guarda localmente. |
+| `POST` | `/api/data/upload` | Carga de datos inteligente. Guarda registros con `attrition` en DB o predice si falta este campo. |
+| `POST` | `/api/predict` | Recibe datos de empleados en el JSON del body y devuelve la probabilidad de que abandonen la empresa. |
+| `GET` | `/api/model/status` | Devuelve información sobre el estado y las métricas (precisión, features) del modelo entrenado. |
+| `DELETE` | `/api/model/reset` | Elimina el modelo actual guardado para forzar un reentrenamiento desde cero en la siguiente llamada a `/api/train`. |
+
+### Flujo de uso sugerido:
+1. Llamar a `POST /api/train` para generar el modelo inicial.
+2. Utilizar `POST /api/data/upload` para enviar información de nuevos empleados o recibir predicciones automáticas de los que aún no tienen un estado de abandono.
+3. Alternativamente, consumir `POST /api/predict` directamente desde un frontend o sistema de RRHH.
+
+## 🏗️ Arquitectura del Proyecto
+
+El código está estructurado bajo principios de Clean Architecture para asegurar escalabilidad y separación de responsabilidades:
+
+- **`src/app/routes/`**: Controladores que manejan peticiones HTTP (Capa de Presentación).
+- **`src/services/`**: Lógica central de negocio (entrenamiento, carga, predicciones).
+- **`src/repositories/`**: Abstracción y acceso exclusivo a Supabase (Capa de Datos).
+- **`src/config/`**: Gestión centralizada de variables de entorno y constantes estáticas.
+- **`models/`**: Directorio donde se guarda dinámicamente el modelo `xgb_model.json` tras el entrenamiento (no subido al repositorio).
