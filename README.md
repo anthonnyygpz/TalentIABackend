@@ -29,7 +29,7 @@ El proyecto recomienda el uso de `uv` para una gestión rápida y segura de depe
 
 1. **Clona el repositorio**
    ```bash
-   git clone <url-del-repo>
+   git clone https://github.com/anthonnyygpz/TalentIABackend.git
    cd TalentIABackend
    ```
 
