@@ -149,16 +149,21 @@ def _action_for_feature(feature: str) -> str:
     return actions.get(feature.lower(), f"Evaluar impacto del factor: {feature}.")
 
 
-def _recommendation(risk: str, top_feature: str | None = None) -> str:
-    if risk == "Bajo":
-        return "✅ Situación estable"
+def _recommendation(risk: str, top_feature: str | None = None) -> dict:
+    config = {
+        "Alto": {"message": "Atención urgente", "urgency_days": 3},
+        "Medio": {"message": "Monitorear de cerca", "urgency_days": 14},
+        "Bajo": {"message": "Situación estable", "urgency_days": None},
+    }
+    cfg = config[risk]
 
-    base = {"Alto": "⚠️ Atención urgente", "Medio": "👀 Monitorear de cerca"}[risk]
-
-    if top_feature:
-        return f"{base} | Motivo principal detectado: {top_feature}. {_action_for_feature(top_feature)}"
-
-    return base
+    return {
+        "category": "risk" if risk == "Alto" else "monitor" if risk == "Medio" else "stable",
+        "message": cfg["message"],
+        "factor": top_feature if risk != "Bajo" else None,
+        "actions": [_action_for_feature(top_feature)] if risk != "Bajo" and top_feature else [],
+        "urgency_days": cfg["urgency_days"],
+    }
 
 
 def predict(employees: list[dict]) -> PredictionResult:
